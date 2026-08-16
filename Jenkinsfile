@@ -16,7 +16,7 @@ pipeline{
         }
         stage('sonarqube analysis'){
             steps{
-                withSonarQubeEnv('sonarqube'){
+                withSonarQubeEnv('python-sonarqube'){
                     sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=new'
                 }
             }
