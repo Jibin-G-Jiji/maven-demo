@@ -1,25 +1,38 @@
 pipeline{
-    agent any
+    agent none
     tools{
-        maven 'maven'
+        maven 'Maven'
     }
     stages{
-        stage('checkout'){
-            steps{
-                checkout scm
-            }
-        }
         stage('build'){
+            agent{
+                label 'buildagent'
+            }
             steps{
-                sh 'mvn clean package'
+                deleteDir()
+                sh '''
+                    git clone https://github.com/Shibil-Basith/maven-demo.git
+                    cd maven-demo
+                    mvn clean package
+                    ls -l
+                '''
+                stash name: 'project', includes: 'maven-demo/**'
             }
         }
-        stage('sonarqube analysis'){
+        stage('deploy'){
+            agent{
+                label 'deployagent'
+            }
             steps{
-                withSonarQubeEnv('python-sonarqube'){
-                    sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=new'
-                }
+                deleteDir()
+                unstash 'project'
+                sh '''
+                    cp maven-demo/target/*.war /opt/tomcat/webapps
+                    ls -la /opt/tomcat/webapps
+                    sudo systemctl restart tomcat
+                '''
             }
         }
     }
+    
 }
